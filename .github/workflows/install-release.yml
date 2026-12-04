@@ -1,0 +1,23 @@
+name: Install verified Ground Pros release
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/install-release.yml']
+permissions:
+  contents: write
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install reviewed website sources
+        run: |
+          set -eu
+          echo '2afdc4ea497b2892f899157c32d8b16b8356fd2d7cdb98d600de0d257eba130e  GroundProsLLC-release.zip' | sha256sum --check
+          unzip -q GroundProsLLC-release.zip
+          git rm GroundProsLLC-release.zip
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add README.md backend docs
+          git commit -m 'Publish editable Ground Pros website and intake sources'
+          git push
